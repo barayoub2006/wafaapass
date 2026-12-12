@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>WafaaPass — نظام بطاقات الولاء والحجوزات الذكية</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Geofencing Lock Screen Notification Simulation -->
+  <div id="geoToast" class="geo-toast">
+    <div class="geo-icon">📍</div>
+    <div class="geo-body">
+      <small id="geoShopLabel">WafaaPass • تنبيه جغرافي (Geofencing)</small>
+      <p id="geoMessageText">راكم قراب للمحل! تبقى لك ختم واحد على المكافأة المجانية 🎁</p>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Role Switcher -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">W</div>
+      <div class="brand-title">
+        <h1 id="headerShopName">WafaaPass Studio</h1>
+        <span>منصة بطاقات الولاء الرقمية والحجز الفوري</span>
+      </div>
+    </div>
+
+    <div class="role-switch">
+      <button id="btnVisitorMode" class="role-btn active" onclick="switchRole('visitor')">
+        📱 واجهة الزبون (App)
+      </button>
+      <button id="btnAdminMode" class="role-btn" onclick="switchRole('admin')">
+        🛡️ لوحة تحكم الأدمن
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. VISITOR APP VIEW ==================== -->
+    <section id="visitorView" class="visitor-wrapper">
+      <!-- Quick Demo Account Switcher / Registration -->
+      <div class="client-selector-bar">
+        <span style="font-size:0.82rem;color:var(--text-muted)">حساب الزبون:</span>
+        <select id="visitorSelect" onchange="selectVisitor(this.value)"></select>
+        <button class="btn btn-glass" style="padding:8px 12px;font-size:0.8rem" onclick="openNewClientModal()">+ زبون جديد</button>
+      </div>
+
+      <!-- 3D Wallet Loyalty Card -->
+      <div class="wallet-card-scene">
+        <div id="walletCard" class="wallet-card">
+          <div class="pass-header">
+            <div class="shop-badge">
+              <div class="shop-avatar" id="cardShopIcon">✂️</div>
+              <div>
+                <h3 id="cardShopTitle" style="font-size:1.05rem;font-weight:800">Royal Cut & Spa</h3>
+                <small id="cardShopCity" style="color:var(--text-muted);font-size:0.78rem">قسنطينة • حي سيدي مبروك</small>
+              </div>
+            </div>
+            <span class="pass-tier" id="cardTierBadge">VIP GOLD</span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.85rem">
+            <span>رصيد الأختام الحالي:</span>
+            <strong id="cardStampCounter" style="color:#34d399;font-size:1rem">4 / 5 أختام</strong>
+          </div>
+
+          <!-- Dynamic Stamps Grid -->
+          <div id="stampsGrid" class="stamps-grid"></div>
+
+          <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);padding:10px 12px;border-radius:12px;font-size:0.82rem;color:#fde68a">
+            🎁 <strong>المكافأة القادمة:</strong> <span id="cardRewardText">حلاقة مجانية + عناية بالبشرة</span>
+          </div>
+
+          <div class="pass-meta">
+            <div>
+              <small style="color:var(--text-muted);display:block;font-size:0.74rem">صاحب البطاقة</small>
+              <strong id="cardClientName" style="font-size:1rem">أيوب بارور</strong>
+              <small id="cardClientPhone" style="display:block;color:var(--text-muted);font-size:0.78rem;margin-top:2px">0550 12 34 56</small>
+            </div>
+            <div class="qr-box" title="امسح الرمز عند الكاشير">
+              <canvas id="qrCanvas" width="76" height="76"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wallet & Geofencing Actions -->
+      <div class="wallet-actions">
+        <button class="btn btn-primary" onclick="triggerAddToWallet()">
+          📲 إضافة لمحفظة الهاتف
+        </button>
+        <button class="btn btn-gold" onclick="triggerGeoAlert()">
+          📍 محاكاة تنبيه القرب
+        </button>
+      </div>
+
+      <!-- Visitor Booking Section (حجز مكان / موعد) -->
+      <div class="glass-panel">
+        <div class="panel-title">
+          <span>📅 احجز مكانك الآن (تجنب الانتظار)</span>
+          <span style="font-size:0.76rem;color:#34d399">تأكيد فوري</span>
+        </div>
+        <form id="bookingForm" class="form-grid" onsubmit="submitBooking(event)">
+          <div class="input-group">
+            <label>الخدمة المطلوبة</label>
+            <select id="bookService" required>
+              <option value="حلاقة كاملة + تدريج VIP">حلاقة كاملة + تدريج VIP (1200 دج)</option>
+              <option value="حلاقة شعر + لحية">حلاقة شعر + لحية (1500 دج)</option>
+              <option value="تنظيف بشرة + ماسك">تنظيف بشرة + ماسك (2000 دج)</option>
+              <option value="استخدام مكافأة الولاء المجانية 🎁">استخدام مكافأة الولاء المجانية 🎁</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="input-group">
+              <label>التاريخ</label>
+              <input type="date" id="bookDate" required />
+            </div>
+            <div class="input-group">
+              <label>الساعة</label>
+              <input type="time" id="bookTime" value="16:30" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success" style="width:100%;margin-top:4px">
+            ✅ تأكيد حجز الموعد
+          </button>
+        </form>
+      </div>
+
+      <!-- Visitor Personal History -->
+      <div class="glass-panel">
+        <div class="panel-title">
+          <span>🕒 سجل زياراتي وحجوزاتي</span>
+        </div>
+        <div id="visitorHistoryList" class="timeline" style="max-height:240px"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ADMIN DASHBOARD VIEW ==================== -->
+    <section id="adminView" class="hidden">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span>إجمالي الزبائن المسجلين</span>
+          <h2 id="kpiTotalClients">0</h2>
+          <span class="kpi-trend">+18% هذا الأسبوع</span>
+        </div>
+        <div class="kpi-card">
+          <span>الزيارات والأختام اليوم</span>
+          <h2 id="kpiTodayVisits">0</h2>
+          <span class="kpi-trend">تحديث لحظي</span>
+        </div>
+        <div class="kpi-card">
+          <span>المكافآت المستبدلة</span>
+          <h2 id="kpiRewardsRedeemed">0</h2>
+          <span class="kpi-trend" style="background:rgba(245,158,11,0.16);color:#fbbf24">ولاء نشط</span>
+        </div>
+        <div class="kpi-card">
+          <span>حجوزات اليوم القادمة</span>
+          <h2 id="kpiBookingsCount">0</h2>
+          <span class="kpi-trend" style="background:rgba(99,102,241,0.16);color:#a5b4fc">مجدولة</span>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Left Column: Clients Control + Bookings -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <!-- Clients & Stamps Management -->
+          <div class="glass-panel">
+            <div class="panel-title">
+              <span>👥 إدارة الزبائن والأختام (كل زبون وين وصل)</span>
+              <input type="text" id="adminSearch" placeholder="بحث بالاسم أو الهاتف..." onkeyup="renderAdminDashboard()" style="background:#090c14;border:1px solid var(--border-glass);color:#fff;padding:7px 12px;border-radius:10px;font-size:0.82rem;width:190px" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الزبون</th>
+                    <th>التقدم والمستوى</th>
+                    <th>آخر زيارة</th>
+                    <th>إجراءات سريعة</th>
+                  </tr>
+                </thead>
+                <tbody id="adminClientsTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bookings Management -->
+          <div class="glass-panel">
+            <div class="panel-title">
+              <span>📅 إدارة حجوزات الزبائن</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الزبون</th>
+                    <th>الخدمة</th>
+                    <th>الموعد</th>
+                    <th>الحالة</th>
+                    <th>تحكم</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Hourly Activity Chart + Live Log + Geofencing Settings -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <!-- Hourly Visits Chart -->
+          <div class="glass-panel">
+            <div class="panel-title">
+              <span>📊 ذروة الزيارات حسب الساعة (اليوم)</span>
+            </div>
+            <div id="hourlyChart" class="hourly-chart"></div>
+          </div>
+
+          <!-- Live History Log (كل يوم وكل ساعة) -->
+          <div class="glass-panel">
+            <div class="panel-title">
+              <span>📜 سجل النشاط المفصل (باليوم والساعة)</span>
+              <button class="btn btn-danger" style="padding:5px 10px;font-size:0.75rem" onclick="resetDemoData()">إعادة ضبط</button>
+            </div>
+            <div id="adminTimeline" class="timeline"></div>
+          </div>
+
+          <!-- Store & Geofencing Settings -->
+          <div class="glass-panel">
+            <div class="panel-title">
+              <span>⚙️ إعدادات المحل والتنبيه الجغرافي (Geofencing)</span>
+            </div>
+            <form class="form-grid" onsubmit="saveShopSettings(event)">
+              <div class="input-group">
+                <label>اسم المحل التجاري</label>
+                <input type="text" id="setShopName" required />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div class="input-group">
+                  <label>عدد الأختام للمكافأة</label>
+                  <input type="number" id="setMaxStamps" min="3" max="10" required />
+                </div>
+                <div class="input-group">
+                  <label>إحداثيات GPS (المحل)</label>
+                  <input type="text" id="setCoords" value="36.3650, 6.6147" required />
+                </div>
+              </div>
+              <div class="input-group">
+                <label>نص المكافأة</label>
+                <input type="text" id="setRewardText" required />
+              </div>
+              <div class="input-group">
+                <label>رسالة شاشة القفل عند اقتراب الزبون من المحل</label>
+                <input type="text" id="setGeoMsg" required />
+              </div>
+              <button type="submit" class="btn btn-primary">💾 حفظ الإعدادات وتحديث البطاقات</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Simple Modal for Adding New Visitor -->
+  <div id="newClientModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:200;display:grid;place-items:center;padding:16px">
+    <div class="glass-panel" style="width:min(94vw,400px);background:#131826">
+      <div class="panel-title">
+        <span>✨ إنشاء بطاقة ولاء لزبون جديد</span>
+        <button onclick="closeNewClientModal()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="createNewClient(event)">
+        <div class="input-group">
+          <label>الاسم الكامل</label>
+          <input type="text" id="newClientName" placeholder="مثال: سفيان بن علي" required />
+        </div>
+        <div class="input-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="newClientPhone" placeholder="0661 23 45 67" required />
+        </div>
+        <button type="submit" class="btn btn-primary">إصدار البطاقة فوراً</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
